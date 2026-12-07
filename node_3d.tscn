@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://dx22jwepnyvnj"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4xowi"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_a202f"]
+sky_material = SubResource("ProceduralSkyMaterial_4xowi")
+
+[sub_resource type="Environment" id="Environment_noarx"]
+background_mode = 2
+sky = SubResource("Sky_a202f")
+
+[sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_4xowi"]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": null,
+&"depth_blur": null,
+&"distant_normal_scale": null,
+&"flat_terrain_normals": null,
+&"general_uniforms": null,
+&"ground_level": null,
+&"mipmap_bias": null,
+&"mipmaps": null,
+&"private": null,
+&"region_blend": null
+}
+show_checkered = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a202f"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_noarx"]
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_a202f")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DAssets" id="Terrain3DAssets_a0tk4"]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_noarx")])
+
+[sub_resource type="GDScript" id="GDScript_4xowi"]
+script/source = "extends CharacterBody3D
+
+
+const SPEED = 5.0
+const JUMP_VELOCITY = 4.5
+
+
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	if Input.is_action_just_pressed(\"ui_accept\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var input_dir := Input.get_vector(\"ui_left\", \"ui_right\", \"ui_up\", \"ui_down\")
+	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	if direction:
+		velocity.x = direction.x * SPEED
+		velocity.z = direction.z * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		velocity.z = move_toward(velocity.z, 0, SPEED)
+
+	move_and_slide()
+"
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o5b2y"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_nroer"]
+
+[node name="Node3D" type="Node3D" unique_id=2074062593]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1160386805]
+environment = SubResource("Environment_noarx")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1323800156]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 16.0
+shadow_enabled = true
+
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=1536459088]
+data_directory = "res://Terreno de Batán"
+material = SubResource("Terrain3DMaterial_4xowi")
+assets = SubResource("Terrain3DAssets_a0tk4")
+collision_mode = 3
+displacement_sharpness = 0.5
+show_checkered = true
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="Isidro Gobet" type="CharacterBody3D" parent="." unique_id=363865704]
+script = SubResource("GDScript_4xowi")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Isidro Gobet" unique_id=203773108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28361607, 1.0894883, -0.5191562)
+shape = SubResource("CapsuleShape3D_o5b2y")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Isidro Gobet" unique_id=974702367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31385505, 0.9992682, -0.450593)
+mesh = SubResource("CapsuleMesh_nroer")
+
+[node name="Pivote cámara" type="Node3D" parent="Isidro Gobet" unique_id=151778971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Isidro Gobet/Pivote cámara" unique_id=102386732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.5)
